@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Day Scrapbook</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'soft-pink': '#FFC0CB',
+                        'deep-red': '#8B0000',
+                        'cream': '#FFFDD0',
+                        'pastel-pink': '#FFD1DC',
+                    },
+                    fontFamily: {
+                        'dancing': ['Dancing Script', 'cursive'],
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                        'bounce-slight': 'bounceSlight 2s infinite',
+                        'cursor': 'cursor .75s step-end infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        bounceSlight: {
+                            '0%, 100%': { transform: 'translateY(-5%)', animationTimingFunction: 'cubic-bezier(0.8,0,1,1)' },
+                            '50%': { transform: 'translateY(0)', animationTimingFunction: 'cubic-bezier(0,0,0.2,1)' },
+                        },
+                        cursor: {
+                            '0%, 100%': { borderColor: 'transparent' },
+                            '50%': { borderColor: '#8B0000' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            background-color: #ff0065;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Floating Hearts Background */
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            background: rgba(255, 105, 180, 0.8);
+            display: inline-block;
+            height: 30px;
+            margin: 0 10px;
+            top: 0;
+            transform: rotate(-45deg);
+            width: 30px;
+            animation: animate-heart 15s linear infinite;
+        }
+
+        .heart:before,
+        .heart:after {
+            content: "";
+            background: inherit;
+            border-radius: 50%;
+            height: 30px;
+            position: absolute;
+            width: 30px;
+        }
+
+        .heart:before {
+            top: -15px;
+            left: 0;
+        }
+
+        .heart:after {
+            left: 15px;
+            top: 0;
+        }
+
+        @keyframes animate-heart {
+            0% {
+                transform: rotate(-45deg) translateY(100vh) scale(0.8);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: rotate(-45deg) translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Lined Paper Effect for The Letter */
+        .lined-paper {
+            background-color: #fff;
+            background-image: linear-gradient(#e1e1e1 1px, transparent 1px);
+            background-size: 100% 1.5em;
+            line-height: 1.5em;
+            padding: 1.5em;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .hidden-page {
+            display: none;
+            opacity: 0;
+        }
+
+        .visible-page {
+            display: flex;
+            /* or block depending on layout */
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .card-container {
+            min-height: 80vh;
+            /* Mobile feel */
+        }
+
+        /* Custom Scrollbar for nicer aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff69b4;
+        }
+
+        /* Typewriter Cursor */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            background-color: #8B0000;
+            animation: cursor 0.75s step-end infinite;
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Floating Background Hearts -->
+    <div class="heart-bg" id="heart-bg">
+        <!-- Generated by JS -->
+    </div>
+
+    <!-- Background Music -->
+    <audio id="bg-music" loop>
+        <source src="El_Manu_-_Tahanan_Lyrics_LOW.mp4" type="audio/mp4">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Floating Music Controls (Optional) -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="music-toggle"
+            class="bg-white/50 p-2 rounded-full shadow-md hover:bg-white/80 transition-all text-deep-red">
+            🎵
+        </button>
+    </div>
+
+
+    <!-- Upload Modal -->
+    <div id="upload-modal"
+        class="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div
+            class="bg-white rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl animate-fade-in border-4 border-soft-pink">
+            <h2 class="font-dancing text-3xl text-deep-red">Welcome My Love!</h2>
+            <p class="font-inter text-gray-600">Before we start, please choose 1 or 2 of our best photos to customize
+                your experience.</p>
+
+            <div class="space-y-4">
+                <label for="photo-upload"
+                    class="block w-full cursor-pointer bg-soft-pink hover:bg-pastel-pink text-deep-red font-bold py-3 px-4 rounded-xl transition-all border-2 border-deep-red/10 border-dashed hover:border-solid">
+                    <span>📸 Select Photos</span>
+                    <input type="file" id="photo-upload" multiple accept="image/*" class="hidden">
+                </label>
+                <p id="upload-status" class="text-xs text-gray-500 italic"></p>
+            </div>
+
+            <button onclick="closeModal()" id="start-btn"
+                class="w-full bg-deep-red text-white font-bold py-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 block">
+                Continue to Scrapbook
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container Card -->
+    <div id="app-container"
+        class="relative w-full max-w-sm md:max-w-md bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-white overflow-hidden card-container flex flex-col transition-all duration-500 opacity-0 scale-95">
+
+        <!-- Page 1: Landing -->
+        <section id="page-1"
+            class="visible-page flex-col items-center justify-center h-full flex-grow p-8 text-center space-y-8">
+            <h1 class="font-dancing text-5xl md:text-6xl text-deep-red drop-shadow-sm leading-tight">
+                Happy<br>Valentine’s<br>Day,<br>My Love
+            </h1>
+
+            <div class="animate-bounce-slight">
+                <!-- SVG Kiss Icon -->
+                <svg width="100" height="100" viewBox="0 0 24 24" fill="#8B0000" xmlns="http://www.w3.org/2000/svg"
+                    class="mx-auto filter drop-shadow-lg opacity-80">
+                    <path
+                        d="M12.9 16.8996C12.9 16.8996 14.88 18.0996 16.2 18.0996C17.52 18.0996 19.4 16.5996 19.4 14.7996C19.4 12.9996 17.5 12.0996 16.5 12.0996C15.5 12.0996 14.45 12.8996 13.9 13.1996C13.35 13.4996 12 14.3996 12 14.3996C12 14.3996 10.65 13.4996 10.1 13.1996C9.55 12.8996 8.5 12.0996 7.5 12.0996C6.5 12.0996 4.6 12.9996 4.6 14.7996C4.6 16.5996 6.48 18.0996 7.8 18.0996C9.12 18.0996 11.1 16.8996 11.1 16.8996C11.1 16.8996 9.60001 16.0996 8.80001 15.1996C8.00001 14.2996 8.00001 13.6996 8.50001 13.4996C9.00001 13.2996 9.80001 13.8996 10.5 14.5996C11.2 15.2996 12 16.1996 12 16.1996C12 16.1996 12.8 15.2996 13.5 14.5996C14.2 13.8996 15 13.2996 15.5 13.4996C16 13.6996 16 14.2996 15.2 15.1996C14.4 16.0996 12.9 16.8996 12.9 16.8996Z"
+                        stroke="#8B0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+
+            <button onclick="nextPage(2)"
+                class="group relative px-8 py-3 bg-soft-pink text-deep-red font-bold rounded-full shadow-lg hover:shadow-xl hover:bg-pastel-pink transition-all duration-300 transform hover:-translate-y-1 animate-pulse-slow font-inter tracking-wide overflow-hidden">
+                <span class="relative z-10">START SPECIAL MOMENT</span>
+                <div
+                    class="absolute inset-0 bg-white/20 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500">
+                </div>
+            </button>
+        </section>
+
+        <!-- Page 2: Gallery -->
+        <section id="page-2" class="hidden-page flex-col items-center flex-grow p-6 space-y-6">
+            <h2 class="font-dancing text-4xl text-deep-red mt-4">You + Me Forever</h2>
+
+            <!-- Image Placeholder: Polaroid Style -->
+            <div
+                class="w-full max-w-[300px] bg-white p-4 pb-12 rounded-sm shadow-xl transform rotate-2 hover:rotate-0 transition-transform duration-500 border border-gray-200">
+                <div class="w-full aspect-square bg-gray-100 overflow-hidden relative">
+                    <img id="gallery-image" src="Jayem.jpg" alt="Us"
+                        class="w-full h-full object-cover grayscale-[20%] hover:grayscale-0 transition-all duration-700">
+                </div>
+            </div>
+
+            <div class="w-full max-w-[280px] text-left">
+                <h3 class="font-dancing font-bold text-2xl text-deep-red mb-3 ml-2 transform -rotate-2">I Love...</h3>
+                <ul class="space-y-3 font-dancing text-xl text-gray-700">
+                    <li
+                        class="flex items-center space-x-3 p-3 bg-white/80 rounded-xl shadow-sm border border-gray-100 transform rotate-1 transition-all duration-300 hover:scale-105 hover:bg-soft-pink/20 hover:rotate-0">
+                        <span class="text-deep-red text-xl">♥</span>
+                        <span>Your sparkling eyes</span>
+                    </li>
+                    <li
+                        class="flex items-center space-x-3 p-3 bg-white/80 rounded-xl shadow-sm border border-gray-100 transform -rotate-1 transition-all duration-300 hover:scale-105 hover:bg-soft-pink/20 hover:rotate-0 delay-100">
+                        <span class="text-deep-red text-xl">♥</span>
+                        <span>Your warm smile</span>
+                    </li>
+                    <li
+                        class="flex items-center space-x-3 p-3 bg-white/80 rounded-xl shadow-sm border border-gray-100 transform rotate-1 transition-all duration-300 hover:scale-105 hover:bg-soft-pink/20 hover:rotate-0 delay-200">
+                        <span class="text-deep-red text-xl">♥</span>
+                        <span class="font-bold text-deep-red">EVERYTHING about YOU</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="mt-auto pb-4 pt-4">
+                <button onclick="nextPage(3)" class="text-deep-red hover:text-soft-pink transition-colors p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 animate-bounce" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Page 3: The Letter -->
+        <section id="page-3" class="hidden-page flex-col items-center flex-grow p-6 w-full">
+            <h2 class="font-dancing text-4xl text-deep-red mb-6 mt-4">Heart 2 Heart</h2>
+
+            <div class="w-full flex-grow relative">
+                <!-- Notebook Paper Effect -->
+                <div
+                    class="lined-paper h-full w-full rounded-tr-lg rounded-br-lg relative bg-white transform rotate-1 transition-transform hover:rotate-0 duration-300 font-dancing text-xl md:text-2xl text-gray-700 leading-relaxed shadow-md overflow-hidden">
+                    <div class="absolute top-0 left-4 bottom-0 border-l-2 border-red-200 h-full"></div>
+                    <div id="typewriter-text" class="whitespace-pre-wrap"></div>
+                </div>
+            </div>
+
+            <div class="mt-6 pb-4">
+                <button onclick="nextPage(4)" class="text-deep-red hover:text-soft-pink transition-colors p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 animate-bounce" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Page 4: Bouquet & Final -->
+        <section id="page-4"
+            class="hidden-page flex-col items-center justify-center flex-grow p-6 relative overflow-hidden h-full">
+            <h2 class="font-dancing text-4xl text-deep-red mb-8 z-10">For You</h2>
+
+            <!-- Virtual Bouquet (CSS/SVG Composition) -->
+            <div class="relative w-48 h-64 flex items-end justify-center mb-12 z-10">
+                <!-- Wrapper for floating effect -->
+                <div class="animate-float">
+                    <svg width="220" height="280" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg">
+                        <!-- DEFS for Gradients -->
+                        <defs>
+                            <linearGradient id="roseRed" x1="20%" y1="20%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ff4d4d;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#990000;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="rosePink" x1="20%" y1="20%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffb6c1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#ff69b4;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="whiteRose" x1="20%" y1="20%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#ffe4e1;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="wrapperGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#f8d7da;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#fce4e6;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#f8d7da;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- BOUQUET WRAPPER (Paper Cone) -->
+                        <path d="M60 160 L110 270 L160 160 Q110 180 60 160 Z" fill="url(#wrapperGrad)" stroke="#e6a5ac"
+                            stroke-width="2" />
+                        <!-- Inner wrapper fold -->
+                        <path d="M60 160 L110 270 L85 160 Z" fill="#ebcccc" opacity="0.6" />
+
+
+                        <!-- BACK LEAVES -->
+                        <g fill="#228B22" stroke="#006400" stroke-width="1">
+                            <path d="M40 140 Q60 110 80 140" />
+                            <path d="M140 140 Q160 110 180 140" />
+                            <path d="M90 100 Q110 70 130 100" />
+                        </g>
+
+                        <!-- ROSES GROUP -->
+                        <g transform="translate(10, -20)">
+
+                            <!-- Back Row -->
+                            <g transform="translate(50, 130) scale(0.5)">
+                                <circle cx="50" cy="50" r="35" fill="url(#rosePink)" stroke="#c71585"
+                                    stroke-width="2" />
+                                <path d="M50 35 Q65 35 65 50 Q65 65 50 65 Q35 65 35 50 Q35 35 50 35" fill="none"
+                                    stroke="#fff" opacity="0.5" />
+                            </g>
+                            <g transform="translate(110, 130) scale(0.5)">
+                                <circle cx="50" cy="50" r="35" fill="url(#rosePink)" stroke="#c71585"
+                                    stroke-width="2" />
+                                <path d="M50 35 Q65 35 65 50 Q65 65 50 65 Q35 65 35 50 Q35 35 50 35" fill="none"
+                                    stroke="#fff" opacity="0.5" />
+                            </g>
+                            <g transform="translate(80, 100) scale(0.55)">
+                                <circle cx="50" cy="50" r="35" fill="url(#whiteRose)" stroke="#ffb6c1"
+                                    stroke-width="2" />
+                                <path d="M50 35 Q65 35 65 50 Q65 65 50 65 Q35 65 35 50 Q35 35 50 35" fill="none"
+                                    stroke="#ffb6c1" opacity="0.5" />
+                            </g>
+
+                            <!-- Middle Row -->
+                            <g transform="translate(35, 150) scale(0.6)">
+                                <circle cx="50" cy="50" r="35" fill="url(#roseRed)" stroke="#800000" stroke-width="1" />
+                                <path d="M50 40 Q55 40 55 50 Q55 60 50 60" fill="none" stroke="#800000"
+                                    stroke-width="2" />
+                            </g>
+                            <g transform="translate(125, 150) scale(0.6)">
+                                <circle cx="50" cy="50" r="35" fill="url(#roseRed)" stroke="#800000" stroke-width="1" />
+                                <path d="M50 40 Q55 40 55 50 Q55 60 50 60" fill="none" stroke="#800000"
+                                    stroke-width="2" />
+                            </g>
+
+                            <!-- Front Center -->
+                            <g transform="translate(80, 160) scale(0.7)">
+                                <circle cx="50" cy="50" r="40" fill="url(#roseRed)" stroke="#800000" stroke-width="1" />
+                                <path
+                                    d="M50 20 C70 10, 90 30, 80 50 C90 70, 70 90, 50 80 C30 90, 10 70, 20 50 C10 30, 30 10, 50 20"
+                                    fill="none" stroke="#600000" opacity="0.3" />
+                                <path d="M50 40 Q55 40 55 50 Q55 60 50 60 Q45 60 45 50 Q45 45 50 45" fill="none"
+                                    stroke="#600000" stroke-width="3" />
+                            </g>
+                        </g>
+
+                        <!-- RIBBON BOW -->
+                        <path d="M110 200 Q130 180 150 200 L130 210 Z" fill="#ff69b4" stroke="#c71585" />
+                        <path d="M110 200 Q90 180 70 200 L90 210 Z" fill="#ff69b4" stroke="#c71585" />
+                        <circle cx="110" cy="205" r="8" fill="#ff1493" />
+                        <!-- Hanging ribbons -->
+                        <path d="M110 205 Q100 240 90 260" fill="none" stroke="#ff69b4" stroke-width="6" />
+                        <path d="M110 205 Q120 240 130 260" fill="none" stroke="#ff69b4" stroke-width="6" />
+
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Floating Text Cards -->
+            <div class="absolute inset-0 pointer-events-none z-0">
+                <div class="absolute top-20 left-4 max-w-[100px] bg-white p-2 rounded shadow text-xs font-inter text-gray-500 rotate-[-6deg] animate-float"
+                    style="animation-delay: 0.5s;">
+                    I'll love you forever
+                </div>
+                <div class="absolute top-24 right-4 max-w-[100px] bg-white p-2 rounded shadow text-xs font-inter text-gray-500 rotate-[4deg] animate-float"
+                    style="animation-delay: 1.5s;">
+                    My only option
+                </div>
+                <div class="absolute bottom-32 left-8 max-w-[120px] bg-white p-2 rounded shadow text-xs font-inter text-gray-500 rotate-[3deg] animate-float"
+                    style="animation-delay: 1s;">
+                    Best part of my life
+                </div>
+                <div class="absolute bottom-28 right-6 max-w-[120px] bg-white p-2 rounded shadow text-xs font-inter text-gray-500 rotate-[-3deg] animate-float"
+                    style="animation-delay: 2s;">
+                    Can't imagine life without you
+                </div>
+            </div>
+
+            <div class="mt-auto z-10 pb-8">
+                <p class="font-dancing text-2xl text-gray-700">Happy Valentine's Day!</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // DOM Elements
+        const pages = [
+            document.getElementById('page-1'),
+            document.getElementById('page-2'),
+            document.getElementById('page-3'),
+            document.getElementById('page-4')
+        ];
+        const heartBg = document.getElementById('heart-bg');
+
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        let isPlaying = false;
+
+        musicBtn.addEventListener('click', () => {
+            toggleMusic();
+        });
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.textContent = '🔇';
+            } else {
+                audio.play();
+                musicBtn.textContent = '🎵';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        /* --- Image Upload Logic --- */
+        const modal = document.getElementById('upload-modal');
+        const fileInput = document.getElementById('photo-upload');
+        const startBtn = document.getElementById('start-btn');
+        const statusText = document.getElementById('upload-status');
+        const appContainer = document.getElementById('app-container');
+        const galleryImage = document.getElementById('gallery-image');
+
+        let uploadedImages = [];
+        let currentImageIndex = 0;
+
+        fileInput.addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+
+            if (files.length > 2) {
+                statusText.textContent = "Please select only 1 or 2 photos.";
+                startBtn.disabled = true;
+                return;
+            }
+
+            if (files.length === 0) {
+                statusText.textContent = "";
+                startBtn.disabled = true;
+                return;
+            }
+
+            uploadedImages = []; // Clear previous
+            let loadedCount = 0;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    uploadedImages.push(e.target.result);
+                    loadedCount++;
+
+                    if (loadedCount === files.length) {
+                        statusText.textContent = `${files.length} photo(s) ready!`;
+                        statusText.classList.add('text-green-600');
+                        startBtn.disabled = false;
+                    }
+                }
+                reader.readAsDataURL(file);
+            });
+        });
+
+        function closeModal() {
+            modal.classList.add('transition-opacity', 'duration-500', 'opacity-0');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                appContainer.classList.remove('opacity-0', 'scale-95');
+
+                // Initialize gallery
+                if (uploadedImages.length > 0) {
+                    galleryImage.src = uploadedImages[0];
+
+                    // Start slideshow if 2 images
+                    if (uploadedImages.length > 1) {
+                        setInterval(() => {
+                            currentImageIndex = (currentImageIndex + 1) % uploadedImages.length;
+                            galleryImage.style.opacity = '0'; // Fade out
+                            setTimeout(() => {
+                                galleryImage.src = uploadedImages[currentImageIndex];
+                                galleryImage.style.opacity = '1'; // Fade in
+                            }, 500); // Wait for fade out
+                        }, 4000); // Change every 4s
+                    }
+                }
+            }, 500);
+        }
+        /* -------------------------- */
+
+        // Page Navigation Logic
+        function nextPage(pIdx) {
+            // Start music on first interaction (if not already playing)
+            if (pIdx === 2 && !isPlaying) {
+                toggleMusic();
+            }
+
+            // Hide all pages
+            pages.forEach(page => {
+                page.classList.remove('visible-page');
+                page.classList.add('hidden-page');
+            });
+
+            // Show target page
+            // pIdx is 1-based index passed from HTML
+            const targetPage = pages[pIdx - 1];
+            if (targetPage) {
+                targetPage.classList.remove('hidden-page');
+                targetPage.classList.add('visible-page'); // Triggers fade-in animation
+            }
+
+            // Specific logic for pages
+            if (pIdx === 3) {
+                setTimeout(startTypewriter, 500); // Small delay for transition
+            }
+            if (pIdx === 4) {
+                triggerConfetti();
+            }
+        }
+
+        // Typewriter Logic
+        const letterContent = `My Dearest Love,
+
+Every moment with you feels like a beautiful dream. You bring so much joy, laughter, and warmth into my world. 
+
+I just wanted to take a moment to tell you how incredibly special you are to me. Thank you for being you.
+
+- Forever Yours`;
+
+        const typeWriterElement = document.getElementById('typewriter-text');
+        let i = 0;
+
+        function startTypewriter() {
+            if (i < letterContent.length) {
+                typeWriterElement.innerHTML += letterContent.charAt(i);
+                i++;
+                setTimeout(startTypewriter, 50); // Speed of typing
+            }
+        }
+
+        // Confetti Logic
+        function triggerConfetti() {
+            // Basic explosion
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#FFC0CB', '#8B0000', '#FFFFFF']
+            });
+
+            // Heart shaped confetti (if supported, else standard)
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var random = (min, max) => Math.random() * (max - min) + min;
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+
+                // since particles fall down, start a bit higher than random
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // Float Hearts Background Logic
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+
+            // Randomize position and animation properties
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 5 + 10 + "s"; // 10-15s
+            heart.style.opacity = Math.random() * 0.5 + 0.2;
+
+            // Randomize size slightly
+            const size = Math.random() * 20 + 20 + "px"; // 20-40px base size
+
+            heart.style.width = size;
+            heart.style.height = size;
+            // CSS handles pseudo element size but simple scale works best for simplicity here or pure CSS
+
+            heartBg.appendChild(heart);
+
+            // Cleanup after animation
+            setTimeout(() => {
+                heart.remove();
+            }, 15000);
+        }
+
+        // Generate hearts continuously
+        setInterval(createHeart, 500);
+
+        // Initial burst of hearts
+        for (let i = 0; i < 10; i++) {
+            createHeart();
+        }
+
+    </script>
+</body>
+
+</html>
